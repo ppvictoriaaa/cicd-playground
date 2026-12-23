@@ -1,3 +1,3 @@
-const username: string = 123;
+var username: string = '123';
 
 console.log(username);

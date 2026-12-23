@@ -1,3 +1,3 @@
-const username: string = '123';
+const username: string = "Nameee";
 
-console.log(username);
+console.log(`Hello, ${username}`);

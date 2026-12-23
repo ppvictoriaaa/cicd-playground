@@ -1,0 +1,46 @@
+
+name: Android Build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install npm dependencies
+        working-directory: CICDMobile
+        run: npm ci
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Check Android environment
+        run: |
+          java -version
+          echo "Android SDK: $ANDROID_HOME"
+          ls "$ANDROID_HOME/platforms"
+          ls "$ANDROID_HOME/ndk"
+
+      - name: Install required Android tools
+        run: |
+          sdkmanager "platforms;android-37.0" "build-tools;37.0.0" "ndk;28.2.13676358"
+
+      - name: Build Android APK
+        working-directory: CICDMobile/android
+        run: ./gradlew :app:assembleDebug --no-daemon
+
+      - name: Check build output
+        run: ls -lh CICDMobile/android/app/build/outputs/apk/debug/

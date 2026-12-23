@@ -8,11 +8,22 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: List files before checkout
-        run: ls -la
-
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: List files after checkout
-        run: ls -la
+      - name: Check existing Node.js
+        run: node --version
+
+      - name: Check existing npm
+        run: npm --version
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check configured Node.js
+        run: node --version
+
+      - name: Check configured npm
+        run: npm --version

@@ -16,3 +16,6 @@ jobs:
 
       - name: Check current directory
         run: pwd
+
+      - name: Simulate an error
+        run: exit 1

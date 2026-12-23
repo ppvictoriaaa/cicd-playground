@@ -1,7 +1,17 @@
+
 name: Android Build
 
 on:
   workflow_dispatch:
+    inputs:
+      build_type:
+        description: "Select build type"
+        required: true
+        type: choice
+        default: debug
+        options:
+          - debug
+          - release
 
 jobs:
   build:
@@ -10,6 +20,11 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Check selected parameters
+        env:
+          BUILD_TYPE: ${{ inputs.build_type }}
+        run: echo "Selected build type is $BUILD_TYPE"
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -36,14 +51,21 @@ jobs:
 
       - name: Install required Android tools
         run: |
-         "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
-         "platforms;android-37.0" \
-         "build-tools;37.0.0" \
-         "ndk;28.2.13676358"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-37.0" \
+            "build-tools;37.0.0" \
+            "ndk;28.2.13676358"
 
       - name: Build Android APK
         working-directory: CICDMobile/android
-        run: ./gradlew :app:assembleDebug --no-daemon
+        env:
+          BUILD_TYPE: ${{ inputs.build_type }}
+        run: |
+          if [ "$BUILD_TYPE" = "release" ]; then
+            ./gradlew :app:assembleRelease --no-daemon
+          else
+            ./gradlew :app:assembleDebug --no-daemon
+          fi
 
       - name: Check build output
-        run: ls -lh CICDMobile/android/app/build/outputs/apk/debug/
+        run: find CICDMobile/android/app/build/outputs/apk -name "*.apk"

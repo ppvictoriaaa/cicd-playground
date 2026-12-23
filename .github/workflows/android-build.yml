@@ -3,6 +3,9 @@ name: Android Build
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feature/mobile-app
 
 jobs:
   build:

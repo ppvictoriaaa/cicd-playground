@@ -8,14 +8,11 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Say hello
-        run: echo "Hello from GitHub Actions"
+      - name: List files before checkout
+        run: ls -la
 
-      - name: Check operating system
-        run: uname -a
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - name: Check current directory
-        run: pwd
-
-      - name: List files
+      - name: List files after checkout
         run: ls -la
